@@ -75,8 +75,8 @@ spec:
         - application: tokenx-token-generator
           namespace: nais
           cluster: dev-gcp
-        - application: gjenlevende-bs-sak
-          namespace: etterlatte
+        - application: grunn-og-hjelpestonad
+          namespace: grunn-og-hjelp
     outbound:
       rules:
         - application: clamav
