@@ -1,10 +1,15 @@
 package no.nav.familie.dokument.storage.encryption
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.security.SecureRandom
+import javax.crypto.AEADBadTagException
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
 
 class EncryptorTest {
     private val secretKeyProvider = SecretKeyProvider("Passphrase eller passord eller kall det hva du vil...")
@@ -21,6 +26,47 @@ class EncryptorTest {
         val decrypted = encryptor.decrypt(fnr, encrypted)
         assertThat(decrypted).isEqualTo(originalTekst.toByteArray())
     }
+
+    @Test
+    fun `data kryptert med fnr som IV kan fortsatt dekrypteres`() {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKeyProvider.key(fnr), GCMParameterSpec(128, fnr.toByteArray()))
+        val gammeltFormat = cipher.doFinal(originalTekst.toByteArray())
+
+        assertThat(encryptor.decrypt(fnr, gammeltFormat)).isEqualTo(originalTekst.toByteArray())
+    }
+
+    @Test
+    fun `data kryptert med tilfeldig IV kan dekrypteres`() {
+        val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKeyProvider.key(fnr), GCMParameterSpec(128, iv))
+        val nyttFormat = "FDv2".toByteArray() + iv + cipher.doFinal(originalTekst.toByteArray())
+
+        assertThat(encryptor.decrypt(fnr, nyttFormat)).isEqualTo(originalTekst.toByteArray())
+    }
+
+    @Test
+    fun `endret chiffertekst avvises`() {
+        val kryptert = krypter(originalTekst)
+        val midten = kryptert.size / 2
+        kryptert[midten] = (kryptert[midten].toInt() xor 1).toByte()
+
+        assertThatThrownBy { encryptor.decrypt(fnr, kryptert) }
+            .isInstanceOf(RuntimeException::class.java)
+            .hasCauseInstanceOf(AEADBadTagException::class.java)
+    }
+
+    @Test
+    fun `data kan ikke dekrypteres med et annet fnr`() {
+        val kryptert = krypter(originalTekst)
+
+        assertThatThrownBy { encryptor.decrypt("annetfnr", kryptert) }
+            .isInstanceOf(RuntimeException::class.java)
+            .hasCauseInstanceOf(AEADBadTagException::class.java)
+    }
+
+    private fun krypter(tekst: String): ByteArray = toByteArray(encryptor.encryptedStream(fnr, ByteArrayInputStream(tekst.toByteArray())))
 
     private fun toByteArray(inputStream: InputStream): ByteArray {
         val buffer = ByteArrayOutputStream()
