@@ -61,7 +61,7 @@ JSON-streng
 ### Nøkkelkonvensjoner
 
 - **Lagringsmappe**: FNR hashes med SHA-256 + salt (`FAMILIE_DOKUMENT_FNR_SECRET_SALT`) via `Hasher.lagFnrHash()`. Hashen brukes som katalognavn i GCP-bøtten.
-- **Kryptering**: Data krypteres med brukerens FNR som nøkkelkontekst. Krypteringsnøkkel styres av `FAMILIE_DOKUMENT_STORAGE_ENCRYPTION_PASSWORD`.
+- **Kryptering**: Data krypteres med brukerens FNR som nøkkelkontekst. Krypteringsnøkkel styres av `FAMILIE_DOKUMENT_STORAGE_ENCRYPTION_PASSWORD`. Hver kryptering får en tilfeldig IV, som lagres i en header (`FDv2` + 12 byte IV) foran chifferteksten.
 - **To GCP-bøtter**: én for vedlegg (`ATTACHMENT_GCP_STORAGE`) og én for søknadsdata (`STONAD_GCP_STORAGE`). Bøttenavn settes via `GCP_STORAGE_BUCKETNAME`.
 - **`{bucket}`-path-parameteret** i `StorageController` er ikke i bruk – `familievedlegg`-bøtten benyttes alltid uavhengig av verdien.
 - **Stønadsnøkler**: `StonadController.StønadParameter`-enumen definerer gyldige stønadskategorier for mellomlagring.

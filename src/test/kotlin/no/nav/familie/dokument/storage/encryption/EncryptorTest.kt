@@ -28,6 +28,16 @@ class EncryptorTest {
     }
 
     @Test
+    fun `samme innhold krypteres ulikt hver gang`() {
+        val første = krypter(originalTekst)
+        val andre = krypter(originalTekst)
+
+        assertThat(første).isNotEqualTo(andre)
+        assertThat(encryptor.decrypt(fnr, første)).isEqualTo(originalTekst.toByteArray())
+        assertThat(encryptor.decrypt(fnr, andre)).isEqualTo(originalTekst.toByteArray())
+    }
+
+    @Test
     fun `data kryptert med fnr som IV kan fortsatt dekrypteres`() {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKeyProvider.key(fnr), GCMParameterSpec(128, fnr.toByteArray()))
