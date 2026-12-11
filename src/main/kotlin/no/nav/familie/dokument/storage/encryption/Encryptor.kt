@@ -1,7 +1,10 @@
 package no.nav.familie.dokument.storage.encryption
 
+import java.io.ByteArrayInputStream
 import java.io.InputStream
+import java.io.SequenceInputStream
 import java.security.GeneralSecurityException
+import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.CipherInputStream
 import javax.crypto.spec.GCMParameterSpec
@@ -9,10 +12,18 @@ import javax.crypto.spec.GCMParameterSpec
 class Encryptor(
     private val secretKeyProvider: SecretKeyProvider,
 ) {
+    private val secureRandom = SecureRandom()
+
     fun encryptedStream(
         fnr: String,
         inputStream: InputStream,
-    ): InputStream = CipherInputStream(inputStream, initCipher(Cipher.ENCRYPT_MODE, fnr, fnr.toByteArray()))
+    ): InputStream {
+        val iv = ByteArray(IV_LENGTH).also { secureRandom.nextBytes(it) }
+        return SequenceInputStream(
+            ByteArrayInputStream(FORMAT_PREFIX + iv),
+            CipherInputStream(inputStream, initCipher(Cipher.ENCRYPT_MODE, fnr, iv)),
+        )
+    }
 
     fun decrypt(
         fnr: String,
