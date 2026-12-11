@@ -12,20 +12,30 @@ class Encryptor(
     fun encryptedStream(
         fnr: String,
         inputStream: InputStream,
-    ): InputStream = CipherInputStream(inputStream, initCipher(Cipher.ENCRYPT_MODE, fnr))
+    ): InputStream = CipherInputStream(inputStream, initCipher(Cipher.ENCRYPT_MODE, fnr, fnr.toByteArray()))
 
     fun decrypt(
         fnr: String,
         input: ByteArray,
-    ): ByteArray = transform(fnr, input)
+    ): ByteArray =
+        if (hasRandomIv(input)) {
+            transform(fnr, input.copyOfRange(FORMAT_PREFIX.size, HEADER_LENGTH), input, HEADER_LENGTH)
+        } else {
+            transform(fnr, fnr.toByteArray(), input, 0)
+        }
+
+    private fun hasRandomIv(input: ByteArray): Boolean =
+        input.size >= HEADER_LENGTH && input.copyOfRange(0, FORMAT_PREFIX.size).contentEquals(FORMAT_PREFIX)
 
     private fun transform(
         fnr: String,
+        iv: ByteArray,
         input: ByteArray,
+        offset: Int,
     ): ByteArray {
         try {
-            val cipher = initCipher(Cipher.DECRYPT_MODE, fnr)
-            return cipher.doFinal(input)
+            val cipher = initCipher(Cipher.DECRYPT_MODE, fnr, iv)
+            return cipher.doFinal(input, offset, input.size - offset)
         } catch (e: GeneralSecurityException) {
             throw RuntimeException("Kunne ikke opprette cipher", e)
         }
@@ -34,10 +44,11 @@ class Encryptor(
     private fun initCipher(
         cipherTransformation: Int,
         fnr: String,
+        iv: ByteArray,
     ): Cipher {
         try {
             val cipher = Cipher.getInstance(ALGORITHM)
-            cipher.init(cipherTransformation, secretKeyProvider.key(fnr), GCMParameterSpec(128, fnr.toByteArray()))
+            cipher.init(cipherTransformation, secretKeyProvider.key(fnr), GCMParameterSpec(128, iv))
             return cipher
         } catch (e: GeneralSecurityException) {
             throw RuntimeException("Kunne ikke opprette cipher", e)
@@ -46,5 +57,8 @@ class Encryptor(
 
     companion object {
         private val ALGORITHM = "AES/GCM/NoPadding"
+        private const val IV_LENGTH = 12
+        private val FORMAT_PREFIX = "FDv2".toByteArray()
+        private val HEADER_LENGTH = FORMAT_PREFIX.size + IV_LENGTH
     }
 }
