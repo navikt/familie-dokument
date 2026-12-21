@@ -1,4 +1,4 @@
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-25-dev@sha256:93eb2a85a7df82b298d0117daa5501a705d0d3eb2b72eda9b3115925d9209d50
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-25-dev@sha256:87d78b4d02493c13ff99a46c72b80bf89ff62b89454b9e428c6305b469356ee6
 COPY ./target/familie-dokument.jar "app.jar"
 
 ENV TZ="Europe/Oslo"
