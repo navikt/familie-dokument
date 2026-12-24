@@ -21,7 +21,7 @@ import java.util.concurrent.TimeoutException
 @Suppress("unused")
 @ControllerAdvice
 class ApiExceptionHandler : ResponseEntityExceptionHandler() {
-    private val logger = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
+    private val log = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
     private val secureLogger = LoggerFactory.getLogger("secureLogger")
 
     private fun rootCause(throwable: Throwable): String = NestedExceptionUtils.getMostSpecificCause(throwable).javaClass.simpleName
@@ -39,10 +39,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
             ex is GcpRateLimitException
         ) {
             secureLogger.warn("En feil har oppstått", ex)
-            logger.warn("En feil har oppstått - throwable=${rootCause(ex)} status=${status.value()}")
+            log.warn("En feil har oppstått - throwable=${rootCause(ex)} status=${status.value()}")
         } else {
             secureLogger.error("En feil har oppstått", ex)
-            logger.error("En feil har oppstått - throwable=${rootCause(ex)} status=${status.value()}")
+            log.error("En feil har oppstått - throwable=${rootCause(ex)} status=${status.value()}")
         }
         return super.handleExceptionInternal(ex, body, headers, status, request)
     }
@@ -52,10 +52,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         val cause = NestedExceptionUtils.getMostSpecificCause(ex)
         if (cause is java.io.EOFException || cause.message?.contains("EOF", ignoreCase = true) == true) {
             secureLogger.warn("Multipart-feil: klienten avbrøt opplasting (EOF)", ex)
-            logger.warn("Multipart-feil: klienten avbrøt opplasting - throwable=${rootCause(ex)}")
+            log.warn("Multipart-feil: klienten avbrøt opplasting - throwable=${rootCause(ex)}")
         } else {
             secureLogger.error("En feil har oppstått", ex)
-            logger.error("En feil har oppstått - throwable=${rootCause(ex)}")
+            log.error("En feil har oppstått - throwable=${rootCause(ex)}")
         }
         return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -73,7 +73,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
     @ExceptionHandler(BadRequestException::class)
     fun handleThrowable(ex: BadRequestException): ResponseEntity<Ressurs<String>> {
-        logger.warn("Bad request - ${ex.javaClass.simpleName}-${ex.code}")
+        log.warn("Bad request - ${ex.javaClass.simpleName}-${ex.code}")
         ex.secureLogMessage?.let {
             secureLogger.warn("Bad request - ${ex.javaClass.simpleName}-${ex.code} - msg=${ex.secureLogMessage}")
         }
@@ -86,10 +86,10 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         val rootCause = NestedExceptionUtils.getMostSpecificCause(throwable)
         if (rootCause is TimeoutException) {
             secureLogger.warn("En feil har oppstått", throwable)
-            logger.warn("En feil har oppstått - throwable=${rootCause.javaClass.simpleName} ")
+            log.warn("En feil har oppstått - throwable=${rootCause.javaClass.simpleName} ")
         } else {
             secureLogger.error("En feil har oppstått", throwable)
-            logger.error("En feil har oppstått - throwable=${rootCause.javaClass.simpleName} ")
+            log.error("En feil har oppstått - throwable=${rootCause.javaClass.simpleName} ")
         }
         return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -117,8 +117,8 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
         loggMelding: String,
     ) {
         when (throwable) {
-            is GcpDocumentNotFound -> logger.warn(loggMelding)
-            else -> logger.error(loggMelding)
+            is GcpDocumentNotFound -> log.warn(loggMelding)
+            else -> log.error(loggMelding)
         }
     }
 }

@@ -23,9 +23,9 @@ import tools.jackson.databind.ObjectMapper
 @RestController
 @RequestMapping("familie/dokument/api/soknad", "api/soknad")
 class StonadController(
-    @Autowired val storage: MellomLagerService,
-    @Autowired val objectMapper: ObjectMapper,
-    @Autowired val hasher: Hasher,
+    @param:Autowired val storage: MellomLagerService,
+    @param:Autowired val objectMapper: ObjectMapper,
+    @param:Autowired val hasher: Hasher,
 ) {
     private val log: Logger = LoggerFactory.getLogger(this::class.java)
 

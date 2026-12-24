@@ -29,7 +29,7 @@ import java.util.UUID
 class StorageController(
     val storage: AttachmentStorage,
     val virusScanService: VirusScanService,
-    @Value("\${attachment.max.size.mb}") val maxFileSizeInMb: Int,
+    @param:Value("\${attachment.max.size.mb}") val maxFileSizeInMb: Int,
     val hasher: Hasher,
     val pdfService: PdfService,
 ) {
