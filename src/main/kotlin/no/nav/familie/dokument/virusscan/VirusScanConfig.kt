@@ -6,5 +6,5 @@ import java.net.URI
 
 @Configuration
 class VirusScanConfig constructor(
-    @Value("\${CLAM_AV_VIRUS_URL}") val uri: URI,
+    @param:Value("\${CLAM_AV_VIRUS_URL}") val uri: URI,
 )
