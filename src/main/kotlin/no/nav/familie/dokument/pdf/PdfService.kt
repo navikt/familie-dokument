@@ -111,7 +111,6 @@ class PdfService {
         try {
             val builder =
                 PdfRendererBuilder()
-                    .useFastMode()
                     .useFont(
                         fontSupplier("SourceSansPro-Regular.ttf"),
                         "Source Sans Pro",

@@ -41,12 +41,9 @@ class GcpStorage(
                     .build()
             storage.create(blobInfo, bytes)
         } catch (e: Exception) {
-            if (e is StorageException) {
-                val storageException = e as StorageException
-                if (storageException.code == 429) {
-                    LOG.warn("Mottatt rate limit fra GCP storage", e)
-                    throw GcpRateLimitException(e)
-                }
+            if (e is StorageException && e.code == 429) {
+                LOG.warn("Mottatt rate limit fra GCP storage", e)
+                throw GcpRateLimitException(e)
             }
             throw RuntimeException("Feil oppsto ved lagring av fil mot gcp.", e)
         }
